@@ -1,0 +1,84 @@
+<section class="intro">
+  <h2>Matchs du jour</h2>
+  <p>
+    Sélectionnez une date pour consulter les matches programmés, regroupés par groupe.
+    <span *ngIf="auth.isAdmin">Saisissez les scores puis enregistrez tout le jour en une fois.</span>
+    <span *ngIf="!auth.isAdmin">Connectez-vous en tant qu'ADMIN pour encoder les résultats.</span>
+  </p>
+
+  <nav class="day-nav" *ngIf="current">
+    <button class="nav-btn" [disabled]="!hasPrevTour" (click)="jumpTour(-1)"
+            title="Tour précédent">«</button>
+    <button class="nav-btn" [disabled]="!hasPrevDay" (click)="prevDay()"
+            title="Jour précédent">‹</button>
+
+    <span class="day-label">
+      <span class="date">{{ currentDateLabel }}</span>
+      <span class="phase">{{ currentPhaseLabel }}</span>
+    </span>
+
+    <button class="nav-btn" [disabled]="!hasNextDay" (click)="nextDay()"
+            title="Jour suivant">›</button>
+    <button class="nav-btn" [disabled]="!hasNextTour" (click)="jumpTour(1)"
+            title="Tour suivant">»</button>
+  </nav>
+
+  <p class="err" *ngIf="loadError">{{ loadError }}</p>
+</section>
+
+<p class="loading" *ngIf="loading">Chargement…</p>
+
+<ng-container *ngIf="jour && !loading">
+  <p class="empty" *ngIf="!jour.groupes.length && !jour.phaseFinale.length">
+    Aucun match ce jour-là.
+  </p>
+
+  <!-- Barre d'action globale (ADMIN) -->
+  <div class="save-bar" *ngIf="auth.isAdmin && (jour.groupes.length || jour.phaseFinale.length)">
+    <button class="btn" [disabled]="saving" (click)="saveAll()">
+      {{ saving ? 'Enregistrement…' : 'Enregistrer les résultats du jour' }}
+    </button>
+    <span class="result" [class.error]="resultError" *ngIf="resultMsg">{{ resultMsg }}</span>
+  </div>
+
+  <!-- Matches de groupe -->
+  <article class="bloc" *ngFor="let g of jour.groupes">
+    <h3>Groupe {{ g.lettre }}</h3>
+    <div class="match-row" *ngFor="let m of g.matches">
+      <ng-container *ngTemplateOutlet="matchTpl; context: { $implicit: m }"></ng-container>
+    </div>
+  </article>
+
+  <!-- Matches de phase finale éventuels -->
+  <article class="bloc" *ngIf="jour.phaseFinale.length">
+    <h3>Phase finale</h3>
+    <div class="match-row" *ngFor="let m of jour.phaseFinale">
+      <ng-container *ngTemplateOutlet="matchTpl; context: { $implicit: m }"></ng-container>
+    </div>
+  </article>
+</ng-container>
+
+<!-- Template d'un match -->
+<ng-template #matchTpl let-m>
+  <span class="team t1">
+    <app-flag *ngIf="m.equipe1" [code]="m.equipe1.code" [fallback]="m.equipe1.drapeau || ''"></app-flag>
+    {{ m.equipe1?.nom || m.label1 }}
+  </span>
+
+  <span class="scorebox">
+    <ng-container *ngIf="auth.isAdmin && encodable(m); else readonly">
+      <input type="number" min="0" [(ngModel)]="edit[m.numero].score1" />
+      <span class="sep">-</span>
+      <input type="number" min="0" [(ngModel)]="edit[m.numero].score2" />
+    </ng-container>
+    <ng-template #readonly>
+      <span class="ro" *ngIf="m.joue">{{ m.score1 }} - {{ m.score2 }}</span>
+      <span class="ro vs" *ngIf="!m.joue">vs</span>
+    </ng-template>
+  </span>
+
+  <span class="team t2">
+    {{ m.equipe2?.nom || m.label2 }}
+    <app-flag *ngIf="m.equipe2" [code]="m.equipe2.code" [fallback]="m.equipe2.drapeau || ''"></app-flag>
+  </span>
+</ng-template>

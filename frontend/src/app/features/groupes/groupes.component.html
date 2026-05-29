@@ -1,0 +1,83 @@
+<section class="intro">
+  <h2>Classements des groupes</h2>
+  <p>
+    Glissez-déposez les équipes dans un groupe pour simuler son classement final.
+    Le tableau à élimination directe se met à jour automatiquement.
+  </p>
+</section>
+
+<!-- Admin import panel -->
+<section class="import-panel" *ngIf="auth.isAdmin">
+  <h3>Import des résultats (ADMIN)</h3>
+  <p class="hint">Format : <code>[{{ '{' }} "matchNumero": 1, "score1": 2, "score2": 1 {{ '}' }}]</code></p>
+  <textarea [(ngModel)]="importText" rows="4"
+            placeholder='[{ "matchNumero": 1, "score1": 2, "score2": 1 }]'></textarea>
+  <div class="import-actions">
+    <button class="btn" (click)="importer()">Importer</button>
+    <span class="import-msg" [class.error]="importError">{{ importMessage }}</span>
+  </div>
+</section>
+
+<div class="groupes-grid" *ngIf="store.groupes().length; else loading">
+  <article class="groupe-card" *ngFor="let g of store.groupes(); trackBy: trackGroupe"
+           [class.simule]="g.simule">
+    <header>
+      <h3>Groupe {{ g.lettre }}</h3>
+      <span class="tag" *ngIf="g.simule">simulé</span>
+    </header>
+
+    <table class="standings">
+      <thead>
+        <tr>
+          <th></th><th>Équipe</th><th>J</th><th>G</th><th>N</th><th>P</th>
+          <th>Diff</th><th>Pts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of g.classement; let i = index; trackBy: trackLigne"
+            draggable="true"
+            (dragstart)="onDragStart(g.lettre, i)"
+            (dragover)="onDragOver($event)"
+            (drop)="onDrop(g, i)"
+            [class.qualifie]="i < 2"
+            [class.barragiste]="i === 2">
+          <td class="pos">{{ l.position }}</td>
+          <td class="equipe">
+            <app-flag class="drapeau" [code]="l.equipe.code" [fallback]="l.equipe.drapeau || ''"></app-flag>
+            {{ l.equipe.nom }}
+            <span class="grip">⠿</span>
+          </td>
+          <td>{{ l.joues }}</td>
+          <td>{{ l.gagnes }}</td>
+          <td>{{ l.nuls }}</td>
+          <td>{{ l.perdus }}</td>
+          <td>{{ l.difference > 0 ? '+' : '' }}{{ l.difference }}</td>
+          <td class="pts">{{ l.points }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button class="btn ghost small" (click)="toggleMatches(g.lettre)">
+      {{ expanded[g.lettre] ? 'Masquer' : 'Voir' }} les matches
+    </button>
+
+    <ul class="matches" *ngIf="expanded[g.lettre] && matchesByGroupe[g.lettre]">
+      <li *ngFor="let m of matchesByGroupe[g.lettre]">
+        <span class="m-team">
+          <app-flag *ngIf="m.equipe1" [code]="m.equipe1.code" [fallback]="m.equipe1.drapeau || ''"></app-flag>
+          {{ m.equipe1?.nom }}
+        </span>
+        <span class="m-score" *ngIf="m.joue">{{ m.score1 }} - {{ m.score2 }}</span>
+        <span class="m-score vs" *ngIf="!m.joue">vs</span>
+        <span class="m-team right">
+          {{ m.equipe2?.nom }}
+          <app-flag *ngIf="m.equipe2" [code]="m.equipe2.code" [fallback]="m.equipe2.drapeau || ''"></app-flag>
+        </span>
+      </li>
+    </ul>
+  </article>
+</div>
+
+<ng-template #loading>
+  <p class="loading">Chargement des classements…</p>
+</ng-template>

@@ -1,0 +1,155 @@
+:root {
+  /* Palette inspirée du branding Coupe du Monde 26 (multicolore vibrant) */
+  --bg: #f3f4fb;
+  --surface: #ffffff;
+  --surface-2: #f8f9fe;
+  --border: #e7e8f2;
+  --muted: #6b7185;
+  --text: #14162b;
+
+  --accent: #6e2bd9;          /* violet */
+  --accent-2: #e6007e;        /* magenta */
+  --accent-3: #0098db;        /* bleu */
+  --brand-gradient: linear-gradient(120deg, #e6007e 0%, #6e2bd9 50%, #0098db 100%);
+
+  --ok: #00a35a;
+  --ok-soft: #e6f7ef;
+  --danger: #e11d48;
+  --gold: #f5b301;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 24px rgba(20, 22, 43, .08);
+  --shadow-hover: 0 12px 32px rgba(20, 22, 43, .14);
+
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Archivo', var(--font-body);
+}
+
+/* ----------------------------- Dark theme ----------------------------- */
+:root[data-theme="dark"] {
+  --bg: #0c0e1a;
+  --surface: #161a2c;
+  --surface-2: #1d2238;
+  --border: #2a2f49;
+  --muted: #99a0bd;
+  --text: #eceef8;
+
+  --ok-soft: rgba(0, 163, 90, .16);
+  --shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, .5);
+}
+
+* { box-sizing: border-box; }
+
+/* Transition douce lors du basculement de thème */
+html, body, .groupe-card, .bloc, .match-card, .import-panel, .day-nav, .btn, .nav-btn {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+
+/* Animation d'entrée de page (rejouée à chaque navigation) */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes page-in { from { opacity: 1; } to { opacity: 1; } }
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -.01em; }
+
+/* ----------------------------- Header ----------------------------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: .9rem 1.75rem;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(110, 43, 217, .25);
+}
+.app-header .brand { display: flex; align-items: center; gap: .85rem; }
+.app-header .cup {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.25));
+}
+.app-header h1 {
+  font-size: 1.25rem; margin: 0; font-weight: 800; line-height: 1;
+  text-transform: uppercase; letter-spacing: .02em;
+}
+.app-header .brand p { margin: .2rem 0 0; font-size: .72rem; opacity: .85; font-weight: 500; }
+
+.tabs { display: flex; gap: .35rem; margin-left: .5rem; }
+.tabs a {
+  color: rgba(255,255,255,.85); text-decoration: none;
+  padding: .5rem 1rem; border-radius: 999px; font-size: .88rem; font-weight: 600;
+  transition: background .15s, color .15s;
+}
+.tabs a:hover { background: rgba(255,255,255,.16); color: #fff; }
+.tabs a.active { background: #fff; color: var(--accent); }
+
+.actions { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
+.actions .user { font-size: .85rem; font-weight: 600; }
+.actions .user small { opacity: .85; font-weight: 500; }
+.sim-badge {
+  font-size: .72rem; font-weight: 700; color: #fff;
+  background: rgba(255,255,255,.18); padding: .35rem .75rem; border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+/* ----------------------------- Buttons ----------------------------- */
+.btn {
+  border: none; border-radius: 999px; padding: .55rem 1.15rem;
+  background: #fff; color: var(--accent); cursor: pointer;
+  font-family: var(--font-body); font-size: .85rem; font-weight: 700;
+  transition: transform .12s, box-shadow .12s, filter .12s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.ghost { background: rgba(255,255,255,.16); color: #fff; }
+.btn.ghost.small { font-size: .78rem; padding: .4rem .85rem; margin-top: .6rem; }
+
+.icon-btn {
+  width: 2.3rem; height: 2.3rem; border: none; border-radius: 50%;
+  background: rgba(255,255,255,.16); cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, transform .12s;
+}
+.icon-btn:hover { background: rgba(255,255,255,.28); transform: translateY(-1px); }
+
+/* Boutons à l'intérieur des pages (sur fond clair) : accent plein */
+.content .btn {
+  background: var(--accent); color: #fff;
+  box-shadow: 0 4px 14px rgba(110, 43, 217, .3);
+}
+.content .btn:hover:not(:disabled) { filter: brightness(1.06); }
+.content .btn.ghost {
+  background: var(--surface); color: var(--accent);
+  border: 1px solid var(--border); box-shadow: none;
+}
+
+/* ----------------------------- Layout ----------------------------- */
+.content { padding: 2rem 1.75rem; max-width: 1320px; margin: 0 auto; }
+
+.app-footer {
+  text-align: center; padding: 1.5rem; color: var(--muted); font-size: .78rem;
+}
+
+code {
+  background: var(--surface-2); padding: .12rem .4rem; border-radius: 5px;
+  font-size: .85em; border: 1px solid var(--border);
+}

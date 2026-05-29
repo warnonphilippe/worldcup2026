@@ -1,0 +1,41 @@
+<section class="intro">
+  <h2>Tableau à élimination directe</h2>
+  <p>
+    Les confrontations dépendent des classements de groupe. Lorsqu'un match n'est pas encore
+    joué, sélectionnez le vainqueur pour faire progresser le tableau.
+  </p>
+</section>
+
+<div class="bracket" *ngIf="phases().length; else loading">
+  <div class="phase-col" *ngFor="let p of phases()">
+    <h3 class="phase-title">{{ phaseLabels[p] }}</h3>
+
+    <div class="match-card" *ngFor="let m of matches(p)">
+      <div class="match-num">#{{ m.numero }}</div>
+
+      <div class="side"
+           [class.winner]="isWinner(m, 1)"
+           [class.known]="m.equipe1"
+           (click)="canPick(m) && m.equipe1 ? pick(m, m.equipe1.id) : null">
+        <app-flag *ngIf="m.equipe1" [code]="m.equipe1.code" [fallback]="m.equipe1.drapeau || ''"></app-flag>
+        <span class="name">{{ m.equipe1?.nom || m.label1 }}</span>
+        <span class="score" *ngIf="m.joue">{{ m.score1 }}</span>
+      </div>
+
+      <div class="side"
+           [class.winner]="isWinner(m, 2)"
+           [class.known]="m.equipe2"
+           (click)="canPick(m) && m.equipe2 ? pick(m, m.equipe2.id) : null">
+        <app-flag *ngIf="m.equipe2" [code]="m.equipe2.code" [fallback]="m.equipe2.drapeau || ''"></app-flag>
+        <span class="name">{{ m.equipe2?.nom || m.label2 }}</span>
+        <span class="score" *ngIf="m.joue">{{ m.score2 }}</span>
+      </div>
+
+      <div class="pick-hint" *ngIf="canPick(m)">Cliquez le vainqueur</div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loading>
+  <p class="loading">Chargement du tableau…</p>
+</ng-template>
