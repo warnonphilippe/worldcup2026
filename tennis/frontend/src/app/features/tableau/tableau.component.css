@@ -1,0 +1,645 @@
+/* =============================================
+   Tableau Page Layout
+   ============================================= */
+.tableau-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #2C2C2C;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Category Toggle */
+.cat-toggle {
+  display: flex;
+  background: #EDE0D8;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.cat-btn {
+  padding: 0.45rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: #7A5040;
+  transition: all 0.2s;
+}
+
+.cat-btn.active {
+  background: #C84B31;
+  color: white;
+  box-shadow: 0 2px 6px rgba(200, 75, 49, 0.4);
+}
+
+.cat-btn:hover:not(.active) {
+  background: rgba(200, 75, 49, 0.1);
+}
+
+.sim-info {
+  margin-left: auto;
+}
+
+.sim-note {
+  background: #FFF3CD;
+  color: #856404;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #FFDA6A;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sim-note-neutral {
+  color: #6C757D;
+  font-size: 0.8rem;
+}
+
+/* =============================================
+   Loading / Error States
+   ============================================= */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 4rem;
+  color: #C84B31;
+  font-size: 1rem;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #E8D0C8;
+  border-top-color: #C84B31;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-state {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #FFF5F5;
+  border: 1px solid #F5C6CB;
+  color: #721C24;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+}
+
+.error-state button {
+  margin-left: auto;
+  background: #C84B31;
+  color: white;
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+/* =============================================
+   Round Heading
+   ============================================= */
+.round-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.round-badge {
+  background: #C84B31;
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.match-count {
+  color: #6C757D;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* =============================================
+   Premier Tour Table
+   ============================================= */
+.premier-tour-section {
+  margin-bottom: 2.5rem;
+}
+
+.premier-tour-table-wrapper {
+  overflow-x: auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+}
+
+.premier-tour-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  min-width: 700px;
+}
+
+.premier-tour-table thead th {
+  background: #F5EDE8;
+  color: #6B3A2A;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 2px solid #E8D0C8;
+}
+
+.premier-tour-table thead th:first-child { border-radius: 10px 0 0 0; }
+.premier-tour-table thead th:last-child { border-radius: 0 10px 0 0; }
+
+.premier-tour-table tbody tr {
+  border-bottom: 1px solid #F0E8E0;
+  transition: background 0.15s;
+}
+
+.premier-tour-table tbody tr:hover {
+  background: #FFF8F5;
+}
+
+.premier-tour-table tbody tr.played {
+  background: #F9F9F9;
+}
+
+.premier-tour-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.premier-tour-table td {
+  padding: 0.6rem 1rem;
+  vertical-align: middle;
+}
+
+.match-num {
+  color: #ADA09A;
+  font-size: 0.78rem;
+  font-weight: 500;
+  width: 40px;
+}
+
+.player-cell {
+  min-width: 220px;
+}
+
+.player-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #2C2C2C;
+  transition: all 0.18s;
+  width: 100%;
+  text-align: left;
+}
+
+.player-btn:not(:disabled):hover {
+  background: #FFF0EC;
+  border-color: #E8522A;
+  color: #C84B31;
+}
+
+.player-btn:disabled {
+  cursor: default;
+}
+
+.player-btn.winner {
+  background: #E8F5E9;
+  border-color: #4CAF50;
+  color: #2E7D32;
+  font-weight: 600;
+}
+
+.player-btn.picked {
+  background: #FFF0E8;
+  border-color: #E8522A;
+  color: #C84B31;
+  font-weight: 600;
+}
+
+.player-btn .flag { font-size: 1.1rem; }
+
+.player-btn .player-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.player-btn .seed-badge {
+  font-size: 0.72rem;
+  color: #C84B31;
+  font-weight: 700;
+  background: #FFF0EC;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.tbd {
+  color: #B0A09A;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.score-cell {
+  width: 120px;
+  text-align: center;
+}
+
+.score {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2C2C2C;
+  background: #F0F0F0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.vs {
+  color: #B0A09A;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.terrain-cell {
+  width: 100px;
+}
+
+.terrain-tag {
+  background: #F5EDE8;
+  color: #6B3A2A;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.date-cell {
+  color: #6C757D;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  width: 80px;
+}
+
+/* =============================================
+   Bracket Section
+   ============================================= */
+.bracket-section {
+  margin-bottom: 2rem;
+}
+
+.bracket-wrapper {
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.bracket-scroll {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.bracket-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  min-width: max-content;
+  padding: 1rem 0.5rem;
+}
+
+/* =============================================
+   Bracket Column
+   ============================================= */
+.bracket-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 220px;
+  max-width: 240px;
+}
+
+.column-header {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #C84B31;
+  background: #FFF0EC;
+  border: 1px solid #E8D0C8;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px 8px 0 0;
+  margin-bottom: 0;
+  border-bottom: 2px solid #C84B31;
+}
+
+.matches-column {
+  display: flex;
+  flex-direction: column;
+  background: #FAF3EF;
+  border: 1px solid #E8D0C8;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 0.5rem;
+  gap: 0;
+}
+
+/* =============================================
+   Bracket Match Wrapper (for connectors)
+   ============================================= */
+.bracket-match-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0.35rem 0;
+}
+
+/* Vertical connector on the right side going to next match */
+.bracket-match-wrapper::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+}
+
+.connector-right {
+  width: 20px;
+  flex-shrink: 0;
+  align-self: stretch;
+  position: relative;
+}
+
+/* Horizontal line going right */
+.connector-right::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  background: #D4A090;
+}
+
+/* =============================================
+   Bracket Match Card
+   ============================================= */
+.bracket-match {
+  flex: 1;
+  background: white;
+  border: 1.5px solid #E0D0C0;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.bracket-match:hover {
+  box-shadow: 0 3px 10px rgba(200, 75, 49, 0.15);
+}
+
+.bracket-match.played {
+  border-color: #C8E6C9;
+}
+
+.match-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  background: #FAF3EF;
+  border-bottom: 1px solid #F0E0D8;
+}
+
+.terrain-small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #C84B31;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.date-small {
+  font-size: 0.68rem;
+  color: #9A8070;
+  margin-left: auto;
+}
+
+/* =============================================
+   Bracket Player Row
+   ============================================= */
+.bracket-player {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.6rem;
+  transition: background 0.15s;
+  min-height: 36px;
+  position: relative;
+}
+
+.bracket-player.clickable {
+  cursor: pointer;
+}
+
+.bracket-player.clickable:hover {
+  background: #FFF0EC;
+}
+
+.bracket-player.winner {
+  background: #E8F5E9;
+}
+
+.bracket-player.picked {
+  background: #FFF0E8;
+}
+
+.p-flag {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.p-name {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #2C2C2C;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bracket-player.winner .p-name {
+  color: #2E7D32;
+  font-weight: 700;
+}
+
+.bracket-player.picked .p-name {
+  color: #C84B31;
+  font-weight: 700;
+}
+
+.p-seed {
+  font-size: 0.68rem;
+  color: #C84B31;
+  font-weight: 700;
+  background: #FFF0EC;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.bracket-player.winner .p-seed {
+  background: #C8E6C9;
+  color: #2E7D32;
+}
+
+.p-score {
+  font-size: 0.75rem;
+  color: #4CAF50;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tbd-small {
+  color: #C0ADA5;
+  font-style: italic;
+  font-size: 0.78rem;
+}
+
+/* Separator line between 2 players */
+.bracket-separator {
+  height: 1px;
+  background: #F0E0D8;
+  margin: 0 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.match-score {
+  position: absolute;
+  background: #F5EDE8;
+  color: #7A5040;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0 0.4rem;
+  border-radius: 3px;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* =============================================
+   Bracket Connector Lines (vertical)
+   Between rounds
+   ============================================= */
+
+/* Each pair of matches in col N connects to one match in col N+1.
+   We use the nth-child odd/even pattern via the wrapper's before/after. */
+.bracket-match-wrapper:nth-child(odd) .connector-right::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 2px;
+  height: calc(100% + 0.7rem);
+  background: #D4A090;
+  transform: translateY(0);
+}
+
+.bracket-match-wrapper:nth-child(even) .connector-right::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: calc(-50% - 0.35rem);
+  width: 2px;
+  height: calc(100% + 0.7rem);
+  background: #D4A090;
+}
+
+/* Finale column — wider, centered */
+.bracket-column[data-phase="FINALE"] {
+  min-width: 240px;
+}
+
+.bracket-column[data-phase="FINALE"] .matches-column {
+  justify-content: center;
+  flex: 1;
+  min-height: 200px;
+}
+
+.bracket-column[data-phase="FINALE"] .bracket-match {
+  border-color: #C84B31;
+  box-shadow: 0 4px 16px rgba(200, 75, 49, 0.2);
+}
+
+.bracket-column[data-phase="FINALE"] .column-header {
+  background: #C84B31;
+  color: white;
+  font-size: 0.9rem;
+}
+
+/* =============================================
+   Responsive
+   ============================================= */
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .sim-info {
+    margin-left: 0;
+  }
+
+  .premier-tour-table-wrapper {
+    border-radius: 8px;
+  }
+}

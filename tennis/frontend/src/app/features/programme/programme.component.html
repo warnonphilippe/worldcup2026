@@ -1,0 +1,201 @@
+<div class="programme-page">
+  <div class="page-header">
+    <h2 class="page-title">
+      <i class="bi bi-calendar3"></i>
+      Programme des matches
+    </h2>
+  </div>
+
+  <!-- Date loading -->
+  <div class="loading-state" *ngIf="loadingDates()">
+    <div class="spinner"></div>
+    <span>Chargement du calendrier…</span>
+  </div>
+
+  <!-- Date chips -->
+  <div class="date-picker" *ngIf="!loadingDates() && dates().length">
+    <button
+      class="date-chip"
+      *ngFor="let date of dates()"
+      [class.active]="selectedDate() === date"
+      (click)="selectDate(date)"
+    >
+      {{ formatDateChip(date) }}
+    </button>
+  </div>
+
+  <div class="no-dates" *ngIf="!loadingDates() && !dates().length">
+    <i class="bi bi-calendar-x"></i>
+    Aucune date disponible
+  </div>
+
+  <!-- Selected date title -->
+  <div class="selected-date-title" *ngIf="selectedDate()">
+    <i class="bi bi-calendar-event"></i>
+    {{ formatDateFull(selectedDate()!) }}
+  </div>
+
+  <!-- Matches loading -->
+  <div class="loading-state" *ngIf="loading()">
+    <div class="spinner"></div>
+    <span>Chargement des matches…</span>
+  </div>
+
+  <div class="error-state" *ngIf="error()">
+    <i class="bi bi-exclamation-triangle"></i>
+    {{ error() }}
+  </div>
+
+  <!-- No matches -->
+  <div class="no-matches" *ngIf="!loading() && !error() && selectedDate() && matchesParTerrain().length === 0">
+    <i class="bi bi-emoji-neutral"></i>
+    Aucun match ce jour.
+  </div>
+
+  <!-- Terrains -->
+  <div class="terrain-sections" *ngIf="!loading() && !error()">
+    <section class="terrain-section" *ngFor="let group of matchesParTerrain()">
+      <div class="terrain-header">
+        <i class="bi bi-geo-alt-fill"></i>
+        <h3 class="terrain-name">{{ group.terrain }}</h3>
+        <span class="match-count-badge">{{ group.matches.length }} match{{ group.matches.length > 1 ? 'es' : '' }}</span>
+      </div>
+
+      <div class="matches-list">
+        <div class="match-row" *ngFor="let match of group.matches" [class.played]="match.joue">
+
+          <!-- Time -->
+          <div class="match-time">
+            {{ formatTime(match.dateMatch) || '—' }}
+          </div>
+
+          <!-- Phase badge -->
+          <div class="match-phase">
+            <span class="phase-badge">{{ phaseLabel(match.phase) }}</span>
+            <span class="cat-badge" [class.dames]="match.categorie === 'DAMES'">
+              {{ match.categorie === 'DAMES' ? 'Dames' : 'Mess.' }}
+            </span>
+          </div>
+
+          <!-- Players -->
+          <div class="match-players">
+            <!-- Joueur 1 -->
+            <div class="player-line" [class.winner]="match.joue && match.vainqueur?.id === match.joueur1?.id">
+              <ng-container *ngIf="match.joueur1; else tbd1">
+                <span class="p-flag">{{ match.joueur1.drapeau }}</span>
+                <span class="p-name">{{ match.joueur1.prenom }} {{ match.joueur1.nom }}</span>
+                <span class="p-seed-sm" *ngIf="match.joueur1.teteDeSerie">{{ match.joueur1.teteDeSerie }}</span>
+                <span class="win-marker" *ngIf="match.joue && match.vainqueur?.id === match.joueur1.id">
+                  <i class="bi bi-trophy-fill"></i>
+                </span>
+              </ng-container>
+              <ng-template #tbd1><span class="tbd">À déterminer</span></ng-template>
+            </div>
+
+            <!-- Score or VS -->
+            <div class="match-score-center">
+              <span class="score-pill" *ngIf="match.joue">{{ match.score }}</span>
+              <span class="vs-text" *ngIf="!match.joue">vs</span>
+            </div>
+
+            <!-- Joueur 2 -->
+            <div class="player-line" [class.winner]="match.joue && match.vainqueur?.id === match.joueur2?.id">
+              <ng-container *ngIf="match.joueur2; else tbd2">
+                <span class="p-flag">{{ match.joueur2.drapeau }}</span>
+                <span class="p-name">{{ match.joueur2.prenom }} {{ match.joueur2.nom }}</span>
+                <span class="p-seed-sm" *ngIf="match.joueur2.teteDeSerie">{{ match.joueur2.teteDeSerie }}</span>
+                <span class="win-marker" *ngIf="match.joue && match.vainqueur?.id === match.joueur2.id">
+                  <i class="bi bi-trophy-fill"></i>
+                </span>
+              </ng-container>
+              <ng-template #tbd2><span class="tbd">À déterminer</span></ng-template>
+            </div>
+          </div>
+
+          <!-- Admin: Encoder résultat button -->
+          <div class="match-actions" *ngIf="auth.isAdmin() && !match.joue">
+            <button
+              class="btn-encode"
+              (click)="toggleResultatForm(match)"
+              [class.active]="getForm(match.numero) !== null"
+            >
+              <i class="bi bi-pencil-square"></i>
+              {{ getForm(match.numero) ? 'Annuler' : 'Encoder résultat' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline result form -->
+        <div class="resultat-form" *ngIf="auth.isAdmin()" >
+          <ng-container *ngFor="let match of group.matches">
+            <div class="resultat-form-inner" *ngIf="getForm(match.numero) as form">
+              <h4 class="form-title">
+                <i class="bi bi-pencil-square"></i>
+                Encoder le résultat — Match #{{ match.numero }}
+              </h4>
+
+              <div class="form-row">
+                <label>Score</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  placeholder="ex: 6-3 7-5 6-2"
+                  [value]="form.score"
+                  (input)="updateFormScore(match.numero, $any($event.target).value)"
+                />
+              </div>
+
+              <div class="form-row">
+                <label>Vainqueur</label>
+                <div class="radio-group">
+                  <label class="radio-label" *ngIf="match.joueur1">
+                    <input
+                      type="radio"
+                      [name]="'vainqueur_' + match.numero"
+                      [value]="match.joueur1.id"
+                      [checked]="form.vainqueurId === match.joueur1.id"
+                      (change)="updateFormVainqueur(match.numero, match.joueur1!.id)"
+                    />
+                    <span class="flag">{{ match.joueur1.drapeau }}</span>
+                    {{ match.joueur1.prenom }} {{ match.joueur1.nom }}
+                  </label>
+                  <label class="radio-label" *ngIf="match.joueur2">
+                    <input
+                      type="radio"
+                      [name]="'vainqueur_' + match.numero"
+                      [value]="match.joueur2.id"
+                      [checked]="form.vainqueurId === match.joueur2.id"
+                      (change)="updateFormVainqueur(match.numero, match.joueur2!.id)"
+                    />
+                    <span class="flag">{{ match.joueur2.drapeau }}</span>
+                    {{ match.joueur2.prenom }} {{ match.joueur2.nom }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-error" *ngIf="form.error">
+                <i class="bi bi-exclamation-circle"></i> {{ form.error }}
+              </div>
+
+              <div class="form-actions">
+                <button
+                  class="btn-save"
+                  [disabled]="!form.score || form.vainqueurId === null || form.saving"
+                  (click)="saveResultat(match)"
+                >
+                  <span *ngIf="form.saving">
+                    <i class="bi bi-hourglass-split"></i> Enregistrement…
+                  </span>
+                  <span *ngIf="!form.saving">
+                    <i class="bi bi-check-lg"></i> Enregistrer
+                  </span>
+                </button>
+                <button class="btn-cancel" (click)="toggleResultatForm(match)">Annuler</button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

@@ -10,10 +10,15 @@ Générée à partir de [`init-prompt.md`](init-prompt.md).
 
 ```
 worldcup/
-├── backend/     Spring Boot 3 (Java 21), MySQL, Keycloak (resource server), OpenAPI
-├── frontend/    Angular 18, vanilla CSS, keycloak-angular (drag & drop + bracket)
-├── docker/      Realm Keycloak à importer
-└── docker-compose.yml   MySQL + Keycloak (+ backend optionnel)
+├── backend/             Spring Boot 3 (Java 21), MySQL, Keycloak (resource server), OpenAPI
+├── frontend/            Angular 18, vanilla CSS, keycloak-angular (drag & drop + bracket)
+├── docker/              Realm Keycloak à importer
+├── deploy/              Images Docker publiées — déploiement sans outillage Java/Node
+│   ├── worldcup.yml     Compose tout-en-un (MySQL + Keycloak + backend + frontend)
+│   └── deploy.sh        Build & push des images vers Docker Hub (pwarnon/)
+├── docker-compose.yml   MySQL + Keycloak (+ backend optionnel)
+├── start.sh             Script tout-en-un (conteneurs + backend + frontend)
+└── stop.sh              Arrête tout (conteneurs + process hôte), quel que soit le mode
 ```
 
 ### Backend — 3 couches
@@ -25,6 +30,38 @@ La logique du tableau repose sur des **références de slot** textuelles (`1A`, 
 `W74`, `L101`) résolues à l'exécution selon les classements et résultats connus
 (voir `BracketService`).
 
+## Déploiement via images Docker (sans Java ni Node)
+
+Les images sont publiées sur Docker Hub (`pwarnon/worldcup`, `pwarnon/worldcup-ui` et
+`pwarnon/worldcup-keycloak`). Un PC équipé uniquement de Docker suffit — aucun fichier
+supplémentaire n'est requis, le realm Keycloak est embarqué dans l'image.
+
+```bash
+# Récupérer le dossier deploy/ (ou cloner le dépôt), puis :
+docker compose -f deploy/worldcup.yml up
+```
+
+| Service   | URL                              |
+|-----------|----------------------------------|
+| Frontend  | http://localhost:4200            |
+| Backend   | http://localhost:8080/api        |
+| Swagger   | http://localhost:8080/swagger-ui.html |
+| Keycloak  | http://localhost:8081 (admin / admin) |
+
+Les URLs sont configurables via variables d'environnement dans `worldcup.yml`
+(`API_URL`, `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID`).
+
+### Publier de nouvelles images
+
+Nécessite d'avoir fait `docker login` (Docker Hub) au préalable.
+
+```bash
+./deploy/deploy.sh          # publie :latest
+./deploy/deploy.sh 1.0.0    # publie :1.0.0 et :latest
+```
+
+---
+
 ## Démarrage rapide
 
 Un seul script lance tout (conteneurs Docker, backend, frontend) :
@@ -35,6 +72,20 @@ Il attend que chaque brique soit prête, écrit les logs dans `logs/`, et instal
 automatiquement Maven 3.9 en local (`.tools/`) si le `mvn` du système est trop ancien.
 `Ctrl+C` arrête backend + frontend (les conteneurs restent actifs ; `docker compose down`
 pour les stopper).
+
+### Tout arrêter
+
+```bash
+./stop.sh            # arrête tout, conserve les données MySQL
+./stop.sh --volumes  # arrête tout ET efface la DB
+```
+Ce script arrête les conteneurs des **deux** fichiers compose et tue les process hôte
+résiduels sur les ports 8080 / 4200, que le lancement ait été fait via `start.sh` ou
+`deploy/worldcup.yml`. Utile notamment si un backend lancé par `start.sh` survit à un
+`Ctrl+C` et bloque le port 8080 pour un déploiement conteneurisé ultérieur.
+
+> **Ne mélangez pas les deux modes simultanément** : `start.sh` et `deploy/worldcup.yml`
+> se disputent les ports 8080/4200. Lancez `./stop.sh` avant de passer de l'un à l'autre.
 
 ## Démarrage manuel (étape par étape)
 
