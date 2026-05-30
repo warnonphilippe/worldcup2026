@@ -4,7 +4,6 @@ import {
   inject,
   signal,
   computed,
-  effect,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../core/api.service';
@@ -37,13 +36,6 @@ export class TableauComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadTableau();
-    effect(
-      () => {
-        this.activeCategorie();
-        this.loadTableau();
-      },
-      { injector: (this as any)['_injector'] ?? undefined, allowSignalWrites: true }
-    );
   }
 
   setCategorie(cat: Categorie): void {

@@ -1,19 +1,26 @@
 -- ===========================================================================
--- Affecte une date/heure à chaque match.
---
--- /!\ Calendrier ILLUSTRATIF (le calendrier officiel FIFA peut être réinjecté ici).
---   - Phase de groupes : étalée du 11 au 25 juin 2026, plusieurs groupes par jour.
---     Pour un match : journée = (index local dans le groupe)/2 ; les 3 journées sont
---     décalées de 5 jours, et les groupes décalés entre eux pour mélanger les jours.
---   - Phase finale : à partir du 28 juin 2026, 2 matches par jour.
+-- Dates de la PHASE FINALE (les dates de groupe sont désormais dans V3).
+-- Fenêtres officielles FIFA 2026 :
+--   Round of 32 : 28 juin – 3 juillet
+--   Round of 16 : 4 – 7 juillet
+--   Quarts      : 9 – 11 juillet
+--   Demi-finales: 14 – 15 juillet
+--   3e place    : 18 juillet
+--   Finale      : 19 juillet
+-- La répartition exacte par match à l'intérieur d'une fenêtre est indicative.
 -- ===========================================================================
 
-UPDATE matche
-SET date_match = DATE_ADD(
-        '2026-06-11 18:00:00',
-        INTERVAL (FLOOR(((numero - 1) MOD 6) / 2) * 5 + (FLOOR((numero - 1) / 6) MOD 5)) DAY)
-WHERE phase = 'GROUPE';
+UPDATE matche SET date_match = DATE_ADD('2026-06-28 18:00:00', INTERVAL FLOOR((numero - 73) / 3) DAY)
+WHERE phase = 'R32';
 
-UPDATE matche
-SET date_match = DATE_ADD('2026-06-28 20:00:00', INTERVAL FLOOR((numero - 73) / 2) DAY)
-WHERE phase <> 'GROUPE';
+UPDATE matche SET date_match = DATE_ADD('2026-07-04 18:00:00', INTERVAL FLOOR((numero - 89) / 2) DAY)
+WHERE phase = 'R16';
+
+UPDATE matche SET date_match = DATE_ADD('2026-07-09 18:00:00', INTERVAL FLOOR((numero - 97) / 2) DAY)
+WHERE phase = 'QF';
+
+UPDATE matche SET date_match = DATE_ADD('2026-07-14 18:00:00', INTERVAL (numero - 101) DAY)
+WHERE phase = 'SF';
+
+UPDATE matche SET date_match = '2026-07-18 18:00:00' WHERE phase = 'THIRD_PLACE';
+UPDATE matche SET date_match = '2026-07-19 18:00:00' WHERE phase = 'FINALE';

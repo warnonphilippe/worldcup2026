@@ -51,7 +51,9 @@
       "Bash(curl -s http://localhost:8080/api/groupes/classements)",
       "Bash(curl -s http://localhost:4200/assets/env.js)",
       "Bash(javap -p -c BOOT-INF/classes/be/pwarnon/worldcup/config/SecurityConfig.class)",
-      "Bash(grep -A60 'lambda$filterChain$2')"
+      "Bash(grep -A60 'lambda$filterChain$2')",
+      "Bash(chmod +x /Users/philippe/sources/poc/worldcup/tennis/start.sh)",
+      "Bash(chmod +x /Users/philippe/sources/poc/worldcup/tennis/deploy/deploy.sh)"
     ]
   }
 }

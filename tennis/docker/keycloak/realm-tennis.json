@@ -1,0 +1,119 @@
+{
+  "id": "tennis",
+  "realm": "tennis",
+  "displayName": "Roland Garros Tennis",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "name": "ADMIN",
+        "description": "Administrator role",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "tennis"
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "name": "USER",
+        "description": "Standard user role",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "tennis"
+      }
+    ],
+    "client": {}
+  },
+  "clients": [
+    {
+      "id": "00000000-0000-0000-0001-000000000001",
+      "clientId": "tennis-api",
+      "name": "Tennis API",
+      "description": "Backend resource server",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "tennis-api-secret",
+      "bearerOnly": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "attributes": {}
+    },
+    {
+      "id": "00000000-0000-0000-0001-000000000002",
+      "clientId": "tennis-app",
+      "name": "Tennis Frontend App",
+      "description": "Angular SPA with PKCE",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "bearerOnly": false,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:4201/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:4201"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-0000-0002-000000000001",
+      "username": "admin",
+      "email": "admin@tennis.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Admin",
+      "lastName": "Tennis",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "USER"
+      ],
+      "clientRoles": {}
+    }
+  ],
+  "scopeMappings": [],
+  "clientScopeMappings": {},
+  "defaultDefaultClientScopes": [
+    "role_list",
+    "profile",
+    "email",
+    "roles",
+    "web-origins"
+  ],
+  "defaultOptionalClientScopes": [
+    "offline_access",
+    "address",
+    "phone",
+    "microprofile-jwt"
+  ]
+}

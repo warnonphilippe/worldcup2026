@@ -141,10 +141,11 @@ La composition des **12 groupes (A–L)** correspond au **tirage final officiel 
 (5 décembre 2025, sources FIFA / NBC Sports), dans
 `backend/src/main/resources/db/migration/V2__seed_groupes_equipes.sql`.
 
-Seul point encore **illustratif** : l'appariement exact des 1ers/2es/3es en R32 suit
-l'Annexe C officielle (495 combinaisons). La structure fournie dans
-`V4__seed_matches_finale.sql` est cohérente et fonctionnelle ; remplacer les refs de slot
-pour coller à l'Annexe C si une fidélité totale est requise.
+La **structure du tableau** (`V4__seed_matches_finale.sql`) suit le **bracket officiel FIFA 2026**
+(matches 73→104 : appariements R32 et progression R16/QF/SF/finale). Seule reste **approximative**
+l'attribution de *chaque* meilleur 3e à son slot, qui dépend de la combinaison des 8 troisièmes
+qualifiés (Annexe C, 495 combinaisons) : le `BracketService` fait une affectation gloutonne
+respectant les groupes candidats officiels de chaque slot.
 
 ## Résolution des dépendances Maven
 Le projet embarque `backend/.mvn/settings.xml` (mirror Maven Central) activé automatiquement
