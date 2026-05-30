@@ -1,0 +1,15 @@
+{
+  "name": "worldcup-oidc",
+  "version": "1.0.0",
+  "description": "Serveur OIDC léger émulant Keycloak pour le déploiement World Cup 2026",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2",
+    "jose": "^5.9.6"
+  }
+}

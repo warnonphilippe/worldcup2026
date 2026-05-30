@@ -15,22 +15,26 @@ services:
       timeout: 5s
       retries: 10
 
-  keycloak:
-    image: pwarnon/worldcup-keycloak:latest
+  # Serveur OIDC léger émulant Keycloak (image custom ~60 Mo au lieu de ~450 Mo).
+  # Mêmes utilisateur/rôle : admin / admin, rôle ADMIN, client public worldcup-app.
+  oidc:
+    image: pwarnon/worldcup-oidc:latest
     platform: linux/amd64
-    container_name: worldcup-keycloak-local
-    command: ["start-dev", "--import-realm"]
+    container_name: worldcup-oidc-local
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
-      KC_HTTP_PORT: 8081
+      ISSUER: http://localhost:8081/realms/worldcup
+      WEB_ORIGIN: http://localhost:4200
+      CLIENT_ID: worldcup-app
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: admin
+      PORT: 8081
     ports:
       - "8081:8081"
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8081 && echo done"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/health"]
       interval: 10s
       timeout: 5s
-      retries: 20
+      retries: 15
 
   backend:
     image: pwarnon/worldcup:latest
@@ -39,7 +43,7 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      keycloak:
+      oidc:
         condition: service_healthy
     environment:
       DB_HOST: mysql
@@ -47,7 +51,10 @@ services:
       DB_NAME: worldcup
       DB_USER: worldcup
       DB_PASSWORD: worldcup
-      KEYCLOAK_ISSUER_URI: http://keycloak:8081/realms/worldcup
+      # Le jeton porte iss = http://localhost:8081/... (vu par le navigateur).
+      # Le backend récupère les clés en interne (oidc:8081) et valide cet iss.
+      KEYCLOAK_ISSUER_URI: http://localhost:8081/realms/worldcup
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://oidc:8081/realms/worldcup/protocol/openid-connect/certs
       CORS_ORIGINS: http://localhost:4200
     ports:
       - "8080:8080"
