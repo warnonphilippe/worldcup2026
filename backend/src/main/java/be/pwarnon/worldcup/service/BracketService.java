@@ -24,12 +24,15 @@ public class BracketService {
     private final GroupeRepository groupeRepository;
     private final MatchRepository matchRepository;
     private final ClassementService classementService;
+    private final ThirdPlaceCombinations thirdPlaceCombinations;
 
     public BracketService(GroupeRepository groupeRepository, MatchRepository matchRepository,
-                          ClassementService classementService) {
+                          ClassementService classementService,
+                          ThirdPlaceCombinations thirdPlaceCombinations) {
         this.groupeRepository = groupeRepository;
         this.matchRepository = matchRepository;
         this.classementService = classementService;
+        this.thirdPlaceCombinations = thirdPlaceCombinations;
     }
 
     @Transactional(readOnly = true)
@@ -89,10 +92,15 @@ public class BracketService {
 
     /**
      * Ranks the 12 third-placed teams, keeps the best 8 and assigns them to the third-consuming
-     * R32 slots. A slot reference of the form {@code 3ABCD} lists the candidate groups for that
-     * slot (per FIFA Annex C); we greedily match each slot, in match-number order, to the
-     * best-ranked still-available third whose group is among the candidates. This reproduces the
-     * structure of the official annex; the exact 495-row table can be plugged in here if needed.
+     * R32 slots following the <b>official FIFA 2026 Annex C table</b> (495 combinations, see
+     * {@link ThirdPlaceCombinations}).
+     *
+     * <p>The qualifying combination is keyed by the eight group letters of the best thirds. When
+     * that combination is known to the official table, each third-slot is filled with the team
+     * the table dictates for the group <em>winner</em> it faces (the sibling {@code 1X} slot of
+     * the same match). When fewer than eight groups have results yet — so no official combination
+     * applies — we fall back to a greedy candidate-respecting assignment so the bracket can still
+     * render partially during the group stage.
      */
     private Map<String, Equipe> assignerTroisiemes(Context ctx) {
         // Rank thirds across all groups.
@@ -117,21 +125,51 @@ public class BracketService {
         // whatever is available so the bracket can render partially.)
         List<Third> qualified = thirds.stream().limit(8).collect(java.util.stream.Collectors.toList());
 
-        // Collect the third-consuming slots from the R32 matches, in match-number order.
-        // Each slot is keyed by "numero:side" so two slots sharing the same textual ref still
-        // get distinct assignments.
+        // Official Annex C allocation, keyed by the eight qualifying group letters.
+        Map<String, String> officielle = null;
+        if (qualified.size() == 8) {
+            officielle = thirdPlaceCombinations.allocation(
+                    qualified.stream().map(Third::lettre).toList());
+        }
+
+        List<Match> r32 = ctx.byPhase.getOrDefault(Phase.R32, List.of()).stream()
+                .sorted(Comparator.comparing(Match::getNumero))
+                .toList();
+
+        if (officielle != null) {
+            // Index qualified thirds by their group letter for direct lookup.
+            Map<String, Equipe> parGroupe = new HashMap<>();
+            qualified.forEach(t -> parGroupe.put(t.lettre(), t.equipe()));
+
+            Map<String, Equipe> assignment = new HashMap<>();
+            for (Match m : r32) {
+                boolean side1Third = isThirdRef(m.getSlot1Ref());
+                boolean side2Third = isThirdRef(m.getSlot2Ref());
+                if (!side1Third && !side2Third) {
+                    continue;
+                }
+                // The other side carries the group winner slot ("1A", "1G", …) that keys the table.
+                String winnerRef = side1Third ? m.getSlot2Ref() : m.getSlot1Ref();
+                String groupe = officielle.get(winnerRef);
+                Equipe troisieme = groupe == null ? null : parGroupe.get(groupe);
+                if (troisieme != null) {
+                    assignment.put(slotKey(m.getNumero(), side1Third), troisieme);
+                }
+            }
+            return assignment;
+        }
+
+        // ---- Fallback (partial results): greedy, candidate-respecting assignment. ----
         record Slot(String key, Set<String> candidates) {}
         List<Slot> slots = new ArrayList<>();
-        ctx.byPhase.getOrDefault(Phase.R32, List.of()).stream()
-                .sorted(Comparator.comparing(Match::getNumero))
-                .forEach(m -> {
-                    if (isThirdRef(m.getSlot1Ref())) {
-                        slots.add(new Slot(slotKey(m.getNumero(), true), candidateGroups(m.getSlot1Ref())));
-                    }
-                    if (isThirdRef(m.getSlot2Ref())) {
-                        slots.add(new Slot(slotKey(m.getNumero(), false), candidateGroups(m.getSlot2Ref())));
-                    }
-                });
+        for (Match m : r32) {
+            if (isThirdRef(m.getSlot1Ref())) {
+                slots.add(new Slot(slotKey(m.getNumero(), true), candidateGroups(m.getSlot1Ref())));
+            }
+            if (isThirdRef(m.getSlot2Ref())) {
+                slots.add(new Slot(slotKey(m.getNumero(), false), candidateGroups(m.getSlot2Ref())));
+            }
+        }
 
         Map<String, Equipe> assignment = new HashMap<>();
         List<Third> remaining = new ArrayList<>(qualified);

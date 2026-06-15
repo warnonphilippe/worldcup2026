@@ -38,6 +38,11 @@ export class MatchesJourComponent implements OnInit {
   resultMsg = '';
   resultError = false;
 
+  // état de la recherche automatique IA
+  searching = false;
+  searchMsg = '';
+  searchError = false;
+
   readonly phaseLabels = PHASE_LABELS;
 
   ngOnInit(): void {
@@ -125,6 +130,7 @@ export class MatchesJourComponent implements OnInit {
     if (!this.current) return;
     this.loading = true;
     this.resultMsg = '';
+    this.searchMsg = '';
     this.api.matchesParJour(this.current.date).subscribe({
       next: (j) => {
         this.jour = j;
@@ -147,6 +153,44 @@ export class MatchesJourComponent implements OnInit {
   /** Un match peut être encodé si les 2 équipes sont connues. */
   encodable(m: MatchDto): boolean {
     return !!m.equipe1 && !!m.equipe2;
+  }
+
+  /**
+   * Interroge l'IA (backend) pour trouver les scores du jour et pré-remplit le formulaire.
+   * Les scores trouvés ne sont PAS sauvegardés automatiquement.
+   */
+  rechercher(): void {
+    if (!this.current) return;
+    this.searching = true;
+    this.searchMsg = '';
+    this.searchError = false;
+
+    this.api.rechercherResultats(this.current.date).subscribe({
+      next: (suggestions) => {
+        this.searching = false;
+        if (!suggestions.length) {
+          this.searchError = false;
+          this.searchMsg = 'Aucun résultat trouvé pour ce jour.';
+          return;
+        }
+        let remplis = 0;
+        for (const s of suggestions) {
+          if (this.edit[s.matchNumero] !== undefined) {
+            this.edit[s.matchNumero].score1 = s.score1;
+            this.edit[s.matchNumero].score2 = s.score2;
+            remplis++;
+          }
+        }
+        this.searchMsg = `${remplis} score(s) pré-rempli(s) — vérifiez et enregistrez.`;
+      },
+      error: (err) => {
+        this.searching = false;
+        this.searchError = true;
+        this.searchMsg = err?.status === 403
+          ? 'Réservé aux ADMIN.'
+          : (err?.error?.message || 'Impossible de contacter ESPN.');
+      }
+    });
   }
 
   /** Enregistre en bloc tous les matches du jour dont les 2 scores sont renseignés. */

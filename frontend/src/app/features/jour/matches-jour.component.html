@@ -6,22 +6,30 @@
     <span *ngIf="!auth.isAdmin">Connectez-vous en tant qu'ADMIN pour encoder les résultats.</span>
   </p>
 
-  <nav class="day-nav" *ngIf="current">
-    <button class="nav-btn" [disabled]="!hasPrevTour" (click)="jumpTour(-1)"
-            title="Tour précédent">«</button>
-    <button class="nav-btn" [disabled]="!hasPrevDay" (click)="prevDay()"
-            title="Jour précédent">‹</button>
+  <!-- Barre navigation jour + actions -->
+  <div class="toolbar" *ngIf="current">
+    <!-- Navigation gauche -->
+    <nav class="day-nav">
+      <button class="nav-btn" [disabled]="!hasPrevTour" (click)="jumpTour(-1)"
+              title="Tour précédent">«</button>
+      <button class="nav-btn" [disabled]="!hasPrevDay" (click)="prevDay()"
+              title="Jour précédent">‹</button>
+    </nav>
 
+    <!-- Date et phase au centre -->
     <span class="day-label">
       <span class="date">{{ currentDateLabel }}</span>
       <span class="phase">{{ currentPhaseLabel }}</span>
     </span>
 
-    <button class="nav-btn" [disabled]="!hasNextDay" (click)="nextDay()"
-            title="Jour suivant">›</button>
-    <button class="nav-btn" [disabled]="!hasNextTour" (click)="jumpTour(1)"
-            title="Tour suivant">»</button>
-  </nav>
+    <!-- Navigation droite -->
+    <nav class="day-nav">
+      <button class="nav-btn" [disabled]="!hasNextDay" (click)="nextDay()"
+              title="Jour suivant">›</button>
+      <button class="nav-btn" [disabled]="!hasNextTour" (click)="jumpTour(1)"
+              title="Tour suivant">»</button>
+    </nav>
+  </div>
 
   <p class="err" *ngIf="loadError">{{ loadError }}</p>
 </section>
@@ -35,7 +43,16 @@
 
   <!-- Barre d'action globale (ADMIN) -->
   <div class="save-bar" *ngIf="auth.isAdmin && (jour.groupes.length || jour.phaseFinale.length)">
-    <button class="btn" [disabled]="saving" (click)="saveAll()">
+    <button class="btn btn-search" [disabled]="searching || saving" (click)="rechercher()"
+            title="Rechercher les scores du jour sur ESPN et pré-remplir le formulaire">
+      <span class="btn-icon" [class.spinning]="searching">⚙</span>
+      {{ searching ? 'Recherche en cours…' : 'Rechercher les résultats' }}
+    </button>
+    <span class="result search-msg" [class.error]="searchError" *ngIf="searchMsg">{{ searchMsg }}</span>
+
+    <span class="save-sep" *ngIf="searchMsg || searching"></span>
+
+    <button class="btn" [disabled]="saving || searching" (click)="saveAll()">
       {{ saving ? 'Enregistrement…' : 'Enregistrer les résultats du jour' }}
     </button>
     <span class="result" [class.error]="resultError" *ngIf="resultMsg">{{ resultMsg }}</span>

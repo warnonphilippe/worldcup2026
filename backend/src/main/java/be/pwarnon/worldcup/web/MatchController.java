@@ -2,11 +2,13 @@ package be.pwarnon.worldcup.web;
 
 import be.pwarnon.worldcup.repository.entity.Phase;
 import be.pwarnon.worldcup.service.MatchService;
+import be.pwarnon.worldcup.service.ResultatsAutoService;
 import be.pwarnon.worldcup.web.dto.JourDto;
 import be.pwarnon.worldcup.web.dto.MatchDto;
 import be.pwarnon.worldcup.web.dto.MatchJourDto;
 import be.pwarnon.worldcup.web.dto.ResultatDto;
 import be.pwarnon.worldcup.web.dto.ResultatImportDto;
+import be.pwarnon.worldcup.web.dto.ResultatSuggeréDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,9 +25,11 @@ import java.util.List;
 public class MatchController {
 
     private final MatchService matchService;
+    private final ResultatsAutoService resultatsAutoService;
 
-    public MatchController(MatchService matchService) {
+    public MatchController(MatchService matchService, ResultatsAutoService resultatsAutoService) {
         this.matchService = matchService;
+        this.resultatsAutoService = resultatsAutoService;
     }
 
     @GetMapping
@@ -59,5 +63,13 @@ public class MatchController {
     @SecurityRequirement(name = "bearer")
     public List<MatchDto> importer(@RequestBody @Valid List<ResultatImportDto> resultats) {
         return matchService.importerResultats(resultats);
+    }
+
+    @GetMapping("/resultats-auto")
+    @Operation(summary = "Recherche les résultats du jour via ESPN et les mappe aux matches (réservé ADMIN)")
+    @SecurityRequirement(name = "bearer")
+    public List<ResultatSuggeréDto> resultatsAuto(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return resultatsAutoService.rechercherResultats(date);
     }
 }

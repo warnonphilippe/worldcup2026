@@ -43,4 +43,10 @@ export class ApiService {
   encoderResultat(numero: number, score1: number, score2: number): Observable<MatchDto> {
     return this.http.put<MatchDto>(`${this.base}/matches/${numero}/resultat`, { score1, score2 });
   }
+
+  rechercherResultats(date: string): Observable<{ matchNumero: number; score1: number; score2: number }[]> {
+    return this.http.get<{ matchNumero: number; score1: number; score2: number }[]>(
+      `${this.base}/matches/resultats-auto`, { params: { date } }
+    );
+  }
 }

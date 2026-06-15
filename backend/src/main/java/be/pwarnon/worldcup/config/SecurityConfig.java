@@ -41,9 +41,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        // Mutations require ADMIN
+                        // Mutations / AI search require ADMIN (must be before the generic GET permit)
                         .requestMatchers(HttpMethod.POST, "/api/matches/import").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/matches/*/resultat").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/matches/resultats-auto").hasRole("ADMIN")
                         // Reads and simulation are open
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/simulation").permitAll()

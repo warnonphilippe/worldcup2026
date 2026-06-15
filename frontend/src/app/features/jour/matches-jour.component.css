@@ -3,19 +3,25 @@
 .intro h2 { margin: 0 0 .4rem; font-size: 1.8rem; }
 .intro p { margin: 0 0 1.25rem; color: var(--muted); max-width: 70ch; line-height: 1.55; }
 
-/* --- barre de navigation jour / tour --- */
-.day-nav {
+/* --- barre toolbar (navigation + actions) --- */
+.toolbar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: .5rem;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: .5rem .75rem;
+  border-radius: var(--radius);
+  padding: 0.75rem 1.5rem;
   box-shadow: var(--shadow);
-  width: fit-content;
+  flex-wrap: wrap;
+}
+
+.day-nav {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
 }
 .nav-btn {
   width: 2.4rem; height: 2.4rem;
@@ -29,12 +35,25 @@
 .nav-btn:disabled { color: #cbd0e0; cursor: not-allowed; }
 
 .day-label {
-  display: flex; flex-direction: column; align-items: center;
-  min-width: 17rem; padding: 0 .75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 15rem;
+  padding: 0 1rem;
+  text-align: center;
 }
-.day-label .date { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; text-transform: capitalize; }
+.day-label .date {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-transform: capitalize;
+}
 .day-label .phase {
-  font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
   color: var(--accent-2);
 }
 
@@ -44,10 +63,65 @@
   align-items: center;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   flex-wrap: wrap;
 }
-.save-bar .result { font-size: .85rem; color: var(--ok); font-weight: 600; }
-.save-bar .result.error { color: var(--danger); }
+.save-bar .result {
+  font-size: .85rem;
+  color: var(--ok);
+  font-weight: 600;
+  flex: 0 1 auto;
+}
+.save-bar .result.error {
+  color: var(--danger);
+}
+.save-bar .search-msg {
+  color: var(--accent-2);
+  flex: 0 1 auto;
+}
+.save-bar .search-msg.error {
+  color: var(--danger);
+}
+
+.save-bar .btn {
+  white-space: nowrap;
+  flex: 0 1 auto;
+}
+
+.save-sep {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--border);
+  margin: 0 .25rem;
+  flex: 0 0 auto;
+}
+
+/* Bouton recherche IA */
+.btn-search {
+  background: var(--surface-2);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+}
+.btn-search:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-search:disabled { opacity: .55; }
+
+.btn-icon {
+  display: inline-block;
+  margin-right: .3rem;
+  font-style: normal;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-icon.spinning {
+  display: inline-block;
+  animation: spin .9s linear infinite;
+}
 
 /* --- blocs de matches --- */
 .bloc {

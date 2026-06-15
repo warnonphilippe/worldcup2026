@@ -9,9 +9,10 @@
 --   Wnn / Lnn : vainqueur / perdant du match nn
 --
 -- NB : l'affectation précise de CHAQUE 3e à son slot dépend de la combinaison
--- des 8 meilleurs 3es (Annexe C, 495 combinaisons). Le BracketService réalise
--- une affectation gloutonne respectant les groupes candidats ci-dessous —
--- fidèle à la structure, approximative sur l'attribution exacte par combinaison.
+-- des 8 meilleurs 3es (Annexe C, 495 combinaisons). Le BracketService applique
+-- la TABLE OFFICIELLE FIFA (data/third_place_combinations.json, cf.
+-- ThirdPlaceCombinations) une fois les 8 qualifiés connus ; il ne retombe sur une
+-- affectation gloutonne que tant que moins de 8 groupes ont des résultats.
 -- ===========================================================================
 
 INSERT INTO matche (numero, phase, slot1_ref, slot2_ref, joue) VALUES

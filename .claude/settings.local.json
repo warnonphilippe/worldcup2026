@@ -53,7 +53,9 @@
       "Bash(javap -p -c BOOT-INF/classes/be/pwarnon/worldcup/config/SecurityConfig.class)",
       "Bash(grep -A60 'lambda$filterChain$2')",
       "Bash(chmod +x /Users/philippe/sources/poc/worldcup/tennis/start.sh)",
-      "Bash(chmod +x /Users/philippe/sources/poc/worldcup/tennis/deploy/deploy.sh)"
+      "Bash(chmod +x /Users/philippe/sources/poc/worldcup/tennis/deploy/deploy.sh)",
+      "Bash(mkdir -p /Users/philippe/sources/poc/worldcup/backend/src/main/resources/data && cp /tmp/third_place_combinations.json /Users/philippe/sources/poc/worldcup/backend/src/main/resources/data/third_place_combinations.json && echo \"copied $\\(wc -c < /Users/philippe/sources/poc/worldcup/backend/src/main/resources/data/third_place_combinations.json\\) bytes\" && head -c 300 /Users/philippe/sources/poc/worldcup/backend/src/main/resources/data/third_place_combinations.json)",
+      "Bash(/Users/philippe/sources/poc/worldcup/.tools/apache-maven-3.9.9/bin/mvn -q compile)"
     ]
   }
 }
